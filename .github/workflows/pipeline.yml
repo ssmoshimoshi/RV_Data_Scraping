@@ -1,9 +1,9 @@
 name: RUANG VISUAL — Market Intelligence Pipeline
 
 on:
-  # 1. Jadwal Otomatis: Setiap hari pukul 08:00 WITA (00:00 UTC)
-  schedule:
-    - cron: '0 0 * * *'
+  # 1. Jadwal Otomatis DINONAKTIFKAN sementara (tidak ada autoscraping & Telegram otomatis)
+  # schedule:
+  #   - cron: '0 0 * * *'
 
   # 2. Eksekusi Manual dari HP / Web GitHub (On-Demand)
   workflow_dispatch:
@@ -28,12 +28,17 @@ on:
         required: false
         default: false
         type: boolean
+      notify_telegram:
+        description: 'Kirim ringkasan laporan ke Telegram'
+        required: false
+        default: false
+        type: boolean
 
-  # 3. Pemicu Webhook API dari Bot Telegram / Vercel Web App
-  repository_dispatch:
-    types:
-      - telegram_command
-      - trigger_pipeline
+  # 3. Pemicu Webhook API DINONAKTIFKAN sementara
+  # repository_dispatch:
+  #   types:
+  #     - telegram_command
+  #     - trigger_pipeline
 
 jobs:
   run-pipeline:
@@ -92,7 +97,7 @@ jobs:
           python pipeline.py sync-hermes --sheet "Radar Prospek" --clear-first
 
       - name: Send Telegram Summary Report
-        if: always()
+        if: ${{ always() && inputs.notify_telegram == true }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TELEGRAM_BOT__TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
